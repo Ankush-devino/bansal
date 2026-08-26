@@ -11,8 +11,7 @@ import { ErrorBoundary } from "./components/ErrorBoundary";
 import { ForensicProvider } from "./hooks/useForensicStore";
 
 // Lazy-load all pages so a crash in one doesn't affect the whole app
-// and the initial JS bundle is much smaller / faster to parse
-const Index             = lazy(() => import("./pages/Index"));
+import Index from "./pages/Index";
 const NotFound          = lazy(() => import("./pages/NotFound"));
 const Dashboard         = lazy(() => import("./pages/Dashboard"));
 const Cases             = lazy(() => import("./pages/Cases"));

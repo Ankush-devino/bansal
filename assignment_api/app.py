@@ -46,82 +46,146 @@ _cases: list = []
 _evidence: list = []
 
 # Assignments: case_id -> assignment dict
-_assignments: dict[str, dict] = {}
+SEED_ASSIGNMENTS = {
+    "CASE-HR-2024-001": {
+        "id": "ASG-HR-001",
+        "case_id": "CASE-HR-2024-001",
+        "case_title": "Gurugram Cyber ATM Cloning Ring",
+        "officer_id": "OFF-001",
+        "officer_name": "Rajesh Kumar Sharma",
+        "match_score": 96.5,
+        "notes": "Assigned based on fingerprint & cyber expertise in Gurugram jurisdiction.",
+        "status": "Active",
+        "assigned_at": "2024-08-02T10:00:00Z"
+    },
+    "CASE-HR-2024-002": {
+        "id": "ASG-HR-002",
+        "case_id": "CASE-HR-2024-002",
+        "case_title": "Faridabad Hit-and-Run with Forged Documents",
+        "officer_id": "OFF-002",
+        "officer_name": "Priya Venkataraman",
+        "match_score": 93.8,
+        "notes": "Assigned for digital forensics and vehicle document forgery verification.",
+        "status": "Active",
+        "assigned_at": "2024-08-04T11:30:00Z"
+    },
+    "CASE-HR-2024-003": {
+        "id": "ASG-HR-003",
+        "case_id": "CASE-HR-2024-003",
+        "case_title": "Panchkula IT Firm Data Breach",
+        "officer_id": "OFF-015",
+        "officer_name": "Harpreet Singh Bedi",
+        "match_score": 98.2,
+        "notes": "Lead cyber investigator for database breach & dark web telemetry.",
+        "status": "Active",
+        "assigned_at": "2024-08-06T09:15:00Z"
+    },
+    "CASE-HR-2024-004": {
+        "id": "ASG-HR-004",
+        "case_id": "CASE-HR-2024-004",
+        "case_title": "Ambala Cantonment Poisoning Case",
+        "officer_id": "OFF-003",
+        "officer_name": "Arun Singh Chauhan",
+        "match_score": 95.0,
+        "notes": "Assigned for biological, DNA, and serology analysis in Ambala.",
+        "status": "Active",
+        "assigned_at": "2024-08-07T14:20:00Z"
+    },
+    "CASE-HR-2024-005": {
+        "id": "ASG-HR-005",
+        "case_id": "CASE-HR-2024-005",
+        "case_title": "Rohtak Jewellery Heist",
+        "officer_id": "OFF-005",
+        "officer_name": "Suresh Babu Reddy",
+        "match_score": 92.4,
+        "notes": "Lead forensic officer for multi-modal biometrics and ballistic evidence.",
+        "status": "Active",
+        "assigned_at": "2024-08-08T16:45:00Z"
+    },
+}
+
+_assignments: dict[str, dict] = {k: dict(v) for k, v in SEED_ASSIGNMENTS.items()}
 
 # Officer caseload overlay
-_caseload_overlay: dict[str, int] = {}
+_caseload_overlay: dict[str, int] = {
+    "OFF-001": 1,
+    "OFF-002": 1,
+    "OFF-015": 1,
+    "OFF-003": 1,
+    "OFF-005": 1,
+}
 
 # ── seed evidence ──────────────────────────────────────────────────────────────
 SEED_EVIDENCE = [
     {
-        "id": "EV-MH-001", "case_id": "CASE-MH-2024-001",
-        "type": "Digital Evidence", "description": "Cloned card dump from ATM machine logs",
+        "id": "EV-HR-001", "case_id": "CASE-HR-2024-001",
+        "type": "Digital Evidence", "description": "Cloned card dump from ATM machine logs, Sector 14",
         "uploaded_by": "Rajesh Kumar Sharma", "uploaded_date": "2024-08-01",
         "status": "Analyzed", "analysis_result": "Match Found", "confidence": 97.4,
-        "file_name": "atm_logs.bin", "location": "Mumbai"
+        "file_name": "atm_logs.bin", "location": "Gurugram"
     },
     {
-        "id": "EV-MH-002", "case_id": "CASE-MH-2024-001",
-        "type": "CCTV Footage", "description": "ATM camera footage showing suspect",
+        "id": "EV-HR-002", "case_id": "CASE-HR-2024-001",
+        "type": "CCTV Footage", "description": "ATM camera footage showing suspect near DLF Cyber City",
         "uploaded_by": "Priya Venkataraman", "uploaded_date": "2024-08-01",
         "status": "Analyzed", "analysis_result": "Processing", "confidence": 72.1,
-        "file_name": "atm_cam_01.mp4", "location": "Mumbai"
+        "file_name": "atm_cam_01.mp4", "location": "Gurugram"
     },
     {
-        "id": "EV-DL-001", "case_id": "CASE-DL-2024-002",
-        "type": "Document Forgery", "description": "Forged vehicle registration papers",
+        "id": "EV-HR-003", "case_id": "CASE-HR-2024-002",
+        "type": "Document Forgery", "description": "Forged vehicle registration papers from NH-48 accident site",
         "uploaded_by": "Ravi Shankar Gupta", "uploaded_date": "2024-08-03",
         "status": "Analyzing", "analysis_result": "In Progress", "confidence": 55.0,
-        "file_name": "reg_papers.pdf", "location": "Delhi"
+        "file_name": "reg_papers.pdf", "location": "Faridabad"
     },
     {
-        "id": "EV-DL-002", "case_id": "CASE-DL-2024-002",
-        "type": "Fingerprint", "description": "Latent prints from steering wheel",
+        "id": "EV-HR-004", "case_id": "CASE-HR-2024-002",
+        "type": "Fingerprint", "description": "Latent prints from steering wheel of hit-and-run vehicle",
         "uploaded_by": "Fatima Sheikh", "uploaded_date": "2024-08-03",
         "status": "Analyzed", "analysis_result": "Match Found", "confidence": 99.1,
-        "file_name": "fingerprint_scan.jpg", "location": "Delhi"
+        "file_name": "fingerprint_scan.jpg", "location": "Faridabad"
     },
     {
-        "id": "EV-KA-001", "case_id": "CASE-KA-2024-003",
-        "type": "Network Forensics", "description": "Server access logs from breached system",
+        "id": "EV-HR-005", "case_id": "CASE-HR-2024-003",
+        "type": "Network Forensics", "description": "Server access logs from breached IT firm system in Panchkula",
         "uploaded_by": "Harpreet Singh Bedi", "uploaded_date": "2024-08-05",
         "status": "Analyzing", "analysis_result": "In Progress", "confidence": 41.3,
-        "file_name": "server_logs.tar.gz", "location": "Bangalore"
+        "file_name": "server_logs.tar.gz", "location": "Panchkula"
     },
     {
-        "id": "EV-TN-001", "case_id": "CASE-TN-2024-004",
-        "type": "Toxicology", "description": "Blood and tissue samples from deceased",
+        "id": "EV-HR-006", "case_id": "CASE-HR-2024-004",
+        "type": "Toxicology", "description": "Blood and tissue samples from deceased family, Model Town Ambala",
         "uploaded_by": "Anjali Deshmukh", "uploaded_date": "2024-08-06",
         "status": "Analyzing", "analysis_result": "In Progress", "confidence": 30.0,
-        "file_name": "toxicology_report.pdf", "location": "Chennai"
+        "file_name": "toxicology_report.pdf", "location": "Ambala"
     },
     {
-        "id": "EV-TN-002", "case_id": "CASE-TN-2024-004",
-        "type": "DNA", "description": "Hair samples from crime scene",
+        "id": "EV-HR-007", "case_id": "CASE-HR-2024-004",
+        "type": "DNA", "description": "Hair and biological samples collected from Ambala crime scene",
         "uploaded_by": "Arun Singh Chauhan", "uploaded_date": "2024-08-06",
         "status": "Pending Analysis", "analysis_result": "Pending", "confidence": 0,
-        "file_name": "dna_sample_001.zip", "location": "Chennai"
+        "file_name": "dna_sample_001.zip", "location": "Ambala"
     },
     {
-        "id": "EV-TS-001", "case_id": "CASE-TS-2024-005",
-        "type": "Fingerprint", "description": "Multiple latent prints from showroom counter",
+        "id": "EV-HR-008", "case_id": "CASE-HR-2024-005",
+        "type": "Fingerprint", "description": "Multiple latent prints from gold showroom counter, Civil Lines Rohtak",
         "uploaded_by": "Rajesh Kumar Sharma", "uploaded_date": "2024-08-07",
         "status": "Analyzed", "analysis_result": "Match Found", "confidence": 96.8,
-        "file_name": "showroom_prints.jpg", "location": "Hyderabad"
+        "file_name": "showroom_prints.jpg", "location": "Rohtak"
     },
     {
-        "id": "EV-UP-001", "case_id": "CASE-UP-2024-006",
-        "type": "Ballistics", "description": "7 recovered firearms, ballistics analysis pending",
+        "id": "EV-HR-009", "case_id": "CASE-HR-2024-006",
+        "type": "Ballistics", "description": "7 recovered firearms from GT Road warehouse, Karnal — ballistics pending",
         "uploaded_by": "Mohammed Khalid Ansari", "uploaded_date": "2024-08-08",
         "status": "Pending Analysis", "analysis_result": "Pending", "confidence": 0,
-        "file_name": "ballistics_report.pdf", "location": "Lucknow"
+        "file_name": "ballistics_report.pdf", "location": "Karnal"
     },
     {
-        "id": "EV-WB-001", "case_id": "CASE-WB-2024-009",
-        "type": "DNA", "description": "DNA evidence collected from crime scene",
+        "id": "EV-HR-010", "case_id": "CASE-HR-2024-009",
+        "type": "DNA", "description": "DNA evidence collected from Thanesar village assault scene, Kurukshetra",
         "uploaded_by": "Arun Singh Chauhan", "uploaded_date": "2024-08-10",
         "status": "Analyzed", "analysis_result": "Match Found", "confidence": 98.9,
-        "file_name": "dna_evidence.zip", "location": "Kolkata"
+        "file_name": "dna_evidence.zip", "location": "Kurukshetra"
     },
 ]
 
@@ -150,6 +214,7 @@ async def lifespan(app: FastAPI):
     # seed data
     _cases = [dict(c) for c in PENDING_CASES]
     _evidence = [dict(e) for e in SEED_EVIDENCE]
+    _assignments = {k: dict(v) for k, v in SEED_ASSIGNMENTS.items()}
     print("[INFO] Assignment service ready - OK")
     yield
 
@@ -253,6 +318,8 @@ def list_cases():
         assignment = _assignments.get(c["id"])
         ec["assigned"] = assignment is not None and assignment.get("status") == "Active"
         ec["assignment"] = assignment if ec["assigned"] else None
+        ec["assigned_to"] = assignment["officer_name"] if ec["assigned"] else ""
+        ec["status"] = "In Progress" if ec["assigned"] else "Pending"
         ec["evidence_count"] = sum(1 for e in _evidence if e["case_id"] == c["id"])
         enriched.append(ec)
     return {"success": True, "data": enriched}

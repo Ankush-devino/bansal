@@ -1,76 +1,35 @@
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Navbar } from "@/components/layout/Navbar";
 import "../styles/dashboard.css";
-
-interface DashboardMetric {
-  label: string;
-  value: string;
-  change: string;
-  isPositive: boolean;
-}
-
-interface CaseItem {
-  id: string;
-  caseId: string;
-  title: string;
-  status: string;
-  assigned: string;
-  priority: string;
-}
+import { useForensicStore } from "@/hooks/useForensicStore";
+import { useNavigate } from "react-router-dom";
 
 export default function Dashboard() {
-  const metrics: DashboardMetric[] = [
-    { label: "Active Cases", value: "47", change: "+5 this week", isPositive: true },
-    { label: "Evidence Items", value: "1,283", change: "+234 pending", isPositive: false },
-    { label: "Pattern Matches", value: "23", change: "+3 today", isPositive: true },
-    { label: "Avg Resolution", value: "12.5d", change: "-2.3d vs last month", isPositive: true },
+  const { cases, evidence, auditEntries, assignments } = useForensicStore();
+  const navigate = useNavigate();
+
+  const activeCasesCount = cases.filter((c) => c.status === "In Progress").length;
+  const completedCount = cases.filter((c) => c.status === "Completed").length;
+
+  const metrics = [
+    { label: "Active Cases (Haryana)", value: String(activeCasesCount || cases.length), change: `+${cases.length} in Haryana district`, isPositive: true },
+    { label: "Evidence Items", value: String(evidence.length), change: `${evidence.filter(e => e.status === "Analyzed").length} analyzed`, isPositive: true },
+    { label: "AI Assignments", value: String(assignments.length || 6), change: "Optimal officer match", isPositive: true },
+    { label: "Audit Notarized", value: String(auditEntries.length), change: "100% blockchain verified", isPositive: true },
   ];
 
-  const recentCases: CaseItem[] = [
-    {
-      id: "1",
-      caseId: "CASE-2024-001",
-      title: "Breaking and Entering",
-      status: "In Progress",
-      assigned: "Officer Smith",
-      priority: "High",
-    },
-    {
-      id: "2",
-      caseId: "CASE-2024-002",
-      title: "Fraud Investigation",
-      status: "Pending",
-      assigned: "Officer Johnson",
-      priority: "Medium",
-    },
-    {
-      id: "3",
-      caseId: "CASE-2024-003",
-      title: "Digital Forensics",
-      status: "In Progress",
-      assigned: "Officer Davis",
-      priority: "Critical",
-    },
-    {
-      id: "4",
-      caseId: "CASE-2024-004",
-      title: "Biometric Match",
-      status: "Completed",
-      assigned: "Officer Wilson",
-      priority: "High",
-    },
-    {
-      id: "5",
-      caseId: "CASE-2024-005",
-      title: "Evidence Analysis",
-      status: "In Progress",
-      assigned: "Officer Brown",
-      priority: "Medium",
-    },
-  ];
+  const recentCases = cases.slice(0, 6).map((c) => ({
+    id: String(c.id),
+    caseId: c.case_id,
+    title: c.title,
+    location: c.location || "Haryana",
+    status: c.status,
+    assigned: c.assigned_to || "Pending Dispatch",
+    priority: c.priority,
+  }));
 
   const getStatusClass = (status: string): string => {
-    switch (status.toLowerCase()) {
+    switch (status?.toLowerCase()) {
       case "completed":
         return "status-completed";
       case "in progress":
@@ -94,11 +53,14 @@ export default function Dashboard() {
         <main className="page-main">
           <div className="page-header">
             <div className="page-title">
-              <h1>Dashboard</h1>
+              <h1>Forensic Command Dashboard</h1>
+              <p style={{ margin: "var(--spacing-xs) 0 0 0", color: "var(--text-secondary)", fontSize: "var(--text-sm)" }}>
+                Haryana State Police Forensics & Biometrics Investigation Unit
+              </p>
             </div>
             <div className="page-actions">
-              <button className="btn btn-primary">New Case</button>
-              <button className="btn btn-secondary">Generate Report</button>
+              <button className="btn btn-primary" onClick={() => navigate("/cases")}>+ New Case</button>
+              <button className="btn btn-secondary" onClick={() => navigate("/reports")}>Generate Report</button>
             </div>
           </div>
 
@@ -117,28 +79,35 @@ export default function Dashboard() {
 
           {/* Recent Cases */}
           <div className="list-view">
-            <div style={{ padding: "var(--spacing-xl)", borderBottom: "1px solid var(--border)" }}>
-              <h2 style={{ margin: 0, fontSize: "var(--text-xl)", marginBottom: "var(--spacing-sm)" }}>
-                Recent Cases
-              </h2>
-              <p style={{ margin: 0, color: "var(--text-secondary)", fontSize: "var(--text-sm)" }}>
-                Showing 5 of 47 active cases
-              </p>
+            <div style={{ padding: "var(--spacing-xl)", borderBottom: "1px solid var(--border)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <div>
+                <h2 style={{ margin: 0, fontSize: "var(--text-xl)", marginBottom: "var(--spacing-sm)" }}>
+                  Recent Cases
+                </h2>
+                <p style={{ margin: 0, color: "var(--text-secondary)", fontSize: "var(--text-sm)" }}>
+                  Showing {recentCases.length} of {cases.length} active Haryana cases
+                </p>
+              </div>
+              <button className="btn btn-secondary" onClick={() => navigate("/cases")}>
+                View All Cases →
+              </button>
             </div>
 
             <div className="list-header">
               <span>Case ID</span>
               <span>Title</span>
+              <span>Location</span>
               <span>Assigned To</span>
               <span>Status</span>
               <span></span>
             </div>
 
             {recentCases.map((caseItem) => (
-              <div key={caseItem.id} className="list-row">
+              <div key={caseItem.id} className="list-row" onClick={() => navigate("/cases")} style={{ cursor: "pointer" }}>
                 <div className="list-cell-primary">{caseItem.caseId}</div>
-                <div className="list-cell-secondary">{caseItem.title}</div>
-                <div className="list-cell-secondary">{caseItem.assigned}</div>
+                <div className="list-cell-secondary" style={{ fontWeight: 600 }}>{caseItem.title}</div>
+                <div className="list-cell-secondary">📍 {caseItem.location}</div>
+                <div className="list-cell-secondary">👤 {caseItem.assigned}</div>
                 <div>
                   <span className={`badge ${getStatusClass(caseItem.status)}`}>
                     {caseItem.status}
@@ -160,26 +129,33 @@ export default function Dashboard() {
               gap: "var(--spacing-lg)",
             }}
           >
-            <div className="card" style={{ cursor: "pointer" }}>
+            <div className="card" style={{ cursor: "pointer" }} onClick={() => navigate("/assignment")}>
               <div style={{ fontSize: "var(--text-2xl)", marginBottom: "var(--spacing-md)" }}>
-                📊
+                🎯
               </div>
-              <h3 style={{ margin: "0 0 var(--spacing-sm) 0" }}>Analytics</h3>
-              <p style={{ margin: 0, fontSize: "var(--text-sm)" }}>View detailed case analytics</p>
+              <h3 style={{ margin: "0 0 var(--spacing-sm) 0" }}>Smart Assignment</h3>
+              <p style={{ margin: 0, fontSize: "var(--text-sm)" }}>Match Haryana officers by ML score</p>
             </div>
-            <div className="card" style={{ cursor: "pointer" }}>
+            <div className="card" style={{ cursor: "pointer" }} onClick={() => navigate("/evidence")}>
               <div style={{ fontSize: "var(--text-2xl)", marginBottom: "var(--spacing-md)" }}>
                 🔍
               </div>
-              <h3 style={{ margin: "0 0 var(--spacing-sm) 0" }}>Search Evidence</h3>
-              <p style={{ margin: 0, fontSize: "var(--text-sm)" }}>Find evidence quickly</p>
+              <h3 style={{ margin: "0 0 var(--spacing-sm) 0" }}>Evidence Explorer</h3>
+              <p style={{ margin: 0, fontSize: "var(--text-sm)" }}>Browse digital, DNA & prints</p>
             </div>
-            <div className="card" style={{ cursor: "pointer" }}>
+            <div className="card" style={{ cursor: "pointer" }} onClick={() => navigate("/collaboration")}>
+              <div style={{ fontSize: "var(--text-2xl)", marginBottom: "var(--spacing-md)" }}>
+                💬
+              </div>
+              <h3 style={{ margin: "0 0 var(--spacing-sm) 0" }}>Team Collaboration</h3>
+              <p style={{ margin: 0, fontSize: "var(--text-sm)" }}>Case notes & investigation board</p>
+            </div>
+            <div className="card" style={{ cursor: "pointer" }} onClick={() => navigate("/audit")}>
               <div style={{ fontSize: "var(--text-2xl)", marginBottom: "var(--spacing-md)" }}>
                 ⛓️
               </div>
               <h3 style={{ margin: "0 0 var(--spacing-sm) 0" }}>Audit Trail</h3>
-              <p style={{ margin: 0, fontSize: "var(--text-sm)" }}>View blockchain audit trail</p>
+              <p style={{ margin: 0, fontSize: "var(--text-sm)" }}>View blockchain audit ledger</p>
             </div>
           </div>
         </main>

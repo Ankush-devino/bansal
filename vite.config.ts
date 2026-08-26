@@ -5,9 +5,15 @@ import path from "path";
 // https://vitejs.dev/config/
 export default defineConfig(() => ({
   server: {
-    host: "localhost",
+    host: "0.0.0.0",
     port: 3000,
-    open: true,
+    open: false,
+    proxy: {
+      "/api": {
+        target: "http://localhost:3001",
+        changeOrigin: true,
+      },
+    },
     // Eagerly transform entry files so first page load is instant
     warmup: {
       clientFiles: [

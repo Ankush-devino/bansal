@@ -1,10 +1,41 @@
 import { useState, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Navbar } from "@/components/layout/Navbar";
 import "../styles/dashboard.css";
-import { useForensicStore, ForensicCase } from "@/hooks/useForensicStore";
+import { useForensicStore, ForensicCase, ForensicEvidence } from "@/hooks/useForensicStore";
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
+
+const EVIDENCE_TYPE_ICONS: Record<string, string> = {
+  "Fingerprint": "👆",
+  "Facial Recognition": "😐",
+  "DNA": "🧬",
+  "Digital Forensics": "💻",
+  "Digital Evidence": "💻",
+  "Iris Scan": "👁",
+  "Voice Analysis": "🎙",
+  "Toxicology": "🧪",
+  "Ballistics": "🎯",
+  "Document Forgery": "📄",
+  "Network Forensics": "🌐",
+  "CCTV Footage": "📹",
+};
+
+const EVIDENCE_TYPE_COLORS: Record<string, { bg: string; text: string; border: string }> = {
+  "Fingerprint":       { bg: "rgba(0,212,255,0.12)",   text: "#00d4ff", border: "#00d4ff" },
+  "Facial Recognition":{ bg: "rgba(192,132,252,0.12)", text: "#c084fc", border: "#c084fc" },
+  "DNA":               { bg: "rgba(16,185,129,0.12)",  text: "#10b981", border: "#10b981" },
+  "Digital Forensics": { bg: "rgba(251,191,36,0.12)",  text: "#fbbf24", border: "#fbbf24" },
+  "Digital Evidence":  { bg: "rgba(251,191,36,0.12)",  text: "#fbbf24", border: "#fbbf24" },
+  "Iris Scan":         { bg: "rgba(233,69,96,0.12)",   text: "#e94560", border: "#e94560" },
+  "Voice Analysis":    { bg: "rgba(245,158,11,0.12)",  text: "#f59e0b", border: "#f59e0b" },
+  "Toxicology":        { bg: "rgba(168,85,247,0.12)",  text: "#a855f7", border: "#a855f7" },
+  "Ballistics":        { bg: "rgba(244,63,94,0.12)",   text: "#f43f5e", border: "#f43f5e" },
+  "Document Forgery":  { bg: "rgba(59,130,246,0.12)",  text: "#3b82f6", border: "#3b82f6" },
+  "Network Forensics": { bg: "rgba(20,184,166,0.12)",  text: "#14b8a6", border: "#14b8a6" },
+  "CCTV Footage":      { bg: "rgba(234,179,8,0.12)",   text: "#eab308", border: "#eab308" },
+};
 
 function priorityColor(p: string) {
   switch (p?.toLowerCase()) {
@@ -149,14 +180,26 @@ function NewCaseModal({ onClose, onCreate }: {
 
 // ── Case Detail Panel ──────────────────────────────────────────────────────────
 
-function CaseDetailPanel({ c, evidenceCount, assignedOfficer, onClose }: {
-  c: ForensicCase; evidenceCount: number; assignedOfficer: string; onClose: () => void;
+function CaseDetailPanel({
+  c,
+  evidenceList,
+  assignedOfficer,
+  onClose,
+  onNavigateEvidence,
+}: {
+  c: ForensicCase;
+  evidenceList: ForensicEvidence[];
+  assignedOfficer: string;
+  onClose: () => void;
+  onNavigateEvidence: (evidenceId?: string) => void;
 }) {
   const pc = priorityColor(c.priority);
   const sc = statusColor(c.status);
+  const evidenceCount = evidenceList.length;
+
   return (
     <div style={{
-      position: "fixed", top: 0, right: 0, bottom: 0, width: 420,
+      position: "fixed", top: 0, right: 0, bottom: 0, width: 440,
       background: "var(--surface)", borderLeft: "1px solid var(--border)",
       zIndex: 900, display: "flex", flexDirection: "column", overflowY: "auto",
       boxShadow: "-8px 0 40px rgba(0,0,0,0.4)", animation: "slideIn 0.25s ease"
@@ -170,7 +213,9 @@ function CaseDetailPanel({ c, evidenceCount, assignedOfficer, onClose }: {
         background: "linear-gradient(135deg,rgba(0,212,255,0.05),transparent)"
       }}>
         <div>
-          <div style={{ color: "var(--accent)", fontWeight: 700, fontSize: "var(--text-sm)" }}>{c.case_id}</div>
+          <div style={{ color: "var(--accent)", fontWeight: 700, fontSize: "var(--text-sm)", fontFamily: "var(--font-family-mono)" }}>
+            {c.case_id}
+          </div>
           <h3 style={{ margin: "0.25rem 0 0", fontSize: "var(--text-lg)", fontWeight: 700 }}>{c.title}</h3>
         </div>
         <button className="modal-close" style={{ position: "static" }} onClick={onClose}>✕</button>
@@ -180,34 +225,173 @@ function CaseDetailPanel({ c, evidenceCount, assignedOfficer, onClose }: {
         {/* Badges */}
         <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
           <span style={{ padding: "4px 12px", borderRadius: 20, fontSize: 11, fontWeight: 700, background: pc.bg, color: pc.text, border: `1px solid ${pc.border}` }}>
-            {c.priority}
+            {c.priority} Priority
           </span>
           <span style={{ padding: "4px 12px", borderRadius: 20, fontSize: 11, fontWeight: 700, background: sc.bg, color: sc.text }}>
             {c.status}
           </span>
+          {c.crime_type && (
+            <span style={{ padding: "4px 12px", borderRadius: 20, fontSize: 11, fontWeight: 700, background: "rgba(255,255,255,0.06)", color: "var(--text-secondary)" }}>
+              {c.crime_type}
+            </span>
+          )}
         </div>
 
         {/* Description */}
         {c.description && (
           <div style={{ background: "var(--surface-light)", borderRadius: 10, padding: "1rem" }}>
             <div style={{ fontSize: "var(--text-xs)", color: "var(--text-muted)", fontWeight: 700, marginBottom: "0.4rem", textTransform: "uppercase" }}>Description</div>
-            <p style={{ margin: 0, fontSize: "var(--text-sm)", color: "var(--text-secondary)" }}>{c.description}</p>
+            <p style={{ margin: 0, fontSize: "var(--text-sm)", color: "var(--text-secondary)", lineHeight: 1.5 }}>{c.description}</p>
           </div>
         )}
 
         {/* Stats grid */}
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
-          {[
-            { label: "Evidence Items", value: evidenceCount, color: "#00d4ff" },
-            { label: "Assigned Officer", value: assignedOfficer || "Unassigned", color: assignedOfficer ? "#10b981" : "#f59e0b" },
-            { label: "Created", value: fmtDate(c.created_date), color: "var(--text-secondary)" },
-            { label: "Last Updated", value: fmtDate(c.updated_date), color: "var(--text-secondary)" },
-          ].map(item => (
-            <div key={item.label} style={{ background: "var(--surface-light)", borderRadius: 10, padding: "0.875rem" }}>
-              <div style={{ fontSize: 10, color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: "0.3rem" }}>{item.label}</div>
-              <div style={{ fontSize: "var(--text-sm)", fontWeight: 700, color: item.color }}>{item.value}</div>
+          <div
+            onClick={() => onNavigateEvidence()}
+            style={{
+              background: "var(--surface-light)", borderRadius: 10, padding: "0.875rem",
+              cursor: "pointer", border: "1px solid rgba(0,212,255,0.2)",
+              transition: "all 0.2s ease"
+            }}
+            title="Click to view all evidence for this case"
+          >
+            <div style={{ fontSize: 10, color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: "0.3rem" }}>
+              Evidence Items ↗
             </div>
-          ))}
+            <div style={{ fontSize: "var(--text-sm)", fontWeight: 700, color: "#00d4ff" }}>
+              {evidenceCount} item{evidenceCount !== 1 ? "s" : ""}
+            </div>
+          </div>
+
+          <div style={{ background: "var(--surface-light)", borderRadius: 10, padding: "0.875rem" }}>
+            <div style={{ fontSize: 10, color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: "0.3rem" }}>
+              Assigned Officer
+            </div>
+            <div style={{ fontSize: "var(--text-sm)", fontWeight: 700, color: assignedOfficer ? "#10b981" : "#f59e0b" }}>
+              {assignedOfficer || "Unassigned"}
+            </div>
+          </div>
+
+          <div style={{ background: "var(--surface-light)", borderRadius: 10, padding: "0.875rem" }}>
+            <div style={{ fontSize: 10, color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: "0.3rem" }}>
+              Created
+            </div>
+            <div style={{ fontSize: "var(--text-sm)", fontWeight: 700, color: "var(--text-secondary)" }}>
+              {fmtDate(c.created_date)}
+            </div>
+          </div>
+
+          <div style={{ background: "var(--surface-light)", borderRadius: 10, padding: "0.875rem" }}>
+            <div style={{ fontSize: 10, color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: "0.3rem" }}>
+              Location
+            </div>
+            <div style={{ fontSize: "var(--text-sm)", fontWeight: 700, color: "var(--text-secondary)" }}>
+              {c.location || "Haryana"}
+            </div>
+          </div>
+        </div>
+
+        {/* ── CASE EVIDENCE LIST SECTION (CLICK TO REDIRECT) ── */}
+        <div style={{
+          background: "var(--surface-light)", borderRadius: 12, padding: "1.25rem",
+          border: "1px solid var(--border)", display: "flex", flexDirection: "column", gap: "0.875rem"
+        }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+              <span style={{ fontSize: "1.2rem" }}>🔬</span>
+              <h4 style={{ margin: 0, fontSize: "var(--text-sm)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.5px" }}>
+                Case Evidence ({evidenceCount})
+              </h4>
+            </div>
+            {evidenceCount > 0 && (
+              <button
+                onClick={() => onNavigateEvidence()}
+                className="btn btn-ghost"
+                style={{ fontSize: 11, padding: "3px 8px", color: "var(--accent)" }}
+              >
+                View All in Evidence →
+              </button>
+            )}
+          </div>
+
+          {evidenceCount === 0 ? (
+            <div style={{ textAlign: "center", padding: "1.5rem 0.5rem", color: "var(--text-muted)" }}>
+              <div style={{ fontSize: "1.8rem", marginBottom: "0.5rem" }}>📂</div>
+              <p style={{ margin: 0, fontSize: "var(--text-xs)", fontWeight: 600 }}>No evidence logged for this case yet</p>
+              <button
+                onClick={() => onNavigateEvidence()}
+                className="btn btn-primary"
+                style={{ fontSize: 11, marginTop: "0.75rem", padding: "4px 12px" }}
+              >
+                + Upload Evidence
+              </button>
+            </div>
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem" }}>
+              {evidenceList.map(ev => {
+                const icon = EVIDENCE_TYPE_ICONS[ev.type] || "🔬";
+                const colors = EVIDENCE_TYPE_COLORS[ev.type] || { bg: "rgba(0,212,255,0.12)", text: "#00d4ff", border: "#00d4ff" };
+
+                return (
+                  <div
+                    key={ev.evidence_id}
+                    onClick={() => onNavigateEvidence(ev.evidence_id)}
+                    style={{
+                      background: "var(--surface)", border: `1px solid ${colors.border}40`,
+                      borderRadius: 10, padding: "0.75rem 0.875rem", cursor: "pointer",
+                      display: "flex", flexDirection: "column", gap: "0.4rem",
+                      transition: "all 0.2s ease",
+                    }}
+                    onMouseEnter={e => {
+                      e.currentTarget.style.borderColor = colors.text;
+                      e.currentTarget.style.transform = "translateY(-1px)";
+                      e.currentTarget.style.boxShadow = `0 4px 12px ${colors.bg}`;
+                    }}
+                    onMouseLeave={e => {
+                      e.currentTarget.style.borderColor = `${colors.border}40`;
+                      e.currentTarget.style.transform = "none";
+                      e.currentTarget.style.boxShadow = "none";
+                    }}
+                  >
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                        <span style={{ fontSize: "1.1rem" }}>{icon}</span>
+                        <div>
+                          <span style={{ fontFamily: "var(--font-family-mono)", fontSize: 11, fontWeight: 700, color: colors.text }}>
+                            {ev.evidence_id}
+                          </span>
+                          <span style={{ fontSize: 11, marginLeft: "0.4rem", color: "var(--text-secondary)", fontWeight: 600 }}>
+                            {ev.type}
+                          </span>
+                        </div>
+                      </div>
+                      <span style={{
+                        fontSize: 10, fontWeight: 700, padding: "2px 8px", borderRadius: 10,
+                        background: colors.bg, color: colors.text
+                      }}>
+                        {ev.status}
+                      </span>
+                    </div>
+
+                    {ev.description && (
+                      <p style={{
+                        margin: 0, fontSize: "var(--text-xs)", color: "var(--text-muted)",
+                        overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"
+                      }}>
+                        {ev.description}
+                      </p>
+                    )}
+
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: 10, color: "var(--text-muted)", marginTop: "0.2rem" }}>
+                      <span>{ev.confidence_score > 0 ? `Confidence: ${ev.confidence_score.toFixed(1)}%` : "Pending Analysis"}</span>
+                      <span style={{ color: "var(--accent)", fontWeight: 700 }}>Inspect Evidence ↗</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* Created by */}
@@ -239,6 +423,7 @@ function CaseDetailPanel({ c, evidenceCount, assignedOfficer, onClose }: {
 // ── Main Component ─────────────────────────────────────────────────────────────
 
 export default function Cases() {
+  const navigate = useNavigate();
   const { cases, evidence, assignments, loading, apiOnline, createCase } = useForensicStore();
 
   const [showNewCase, setShowNewCase] = useState(false);
@@ -272,9 +457,19 @@ export default function Cases() {
   const totalEvidence = evidence.length;
 
   const getEvidenceCount = (caseId: string) => evidence.filter(e => e.case_id === caseId).length;
+  const getCaseEvidence = (caseId: string) => evidence.filter(e => e.case_id === caseId);
   const getAssignedOfficer = (c: ForensicCase) => {
     const a = assignments.find(a => a.case_id === c.case_id && a.status === "Active");
     return a ? a.officer_name : c.assigned_to || "";
+  };
+
+  const handleNavigateToEvidence = (caseId: string, evidenceId?: string) => {
+    const params = new URLSearchParams();
+    params.set("case", caseId);
+    if (evidenceId) {
+      params.set("id", evidenceId);
+    }
+    navigate(`/evidence?${params.toString()}`);
   };
 
   return (
@@ -417,28 +612,56 @@ export default function Cases() {
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem", paddingTop: "0.875rem", borderTop: "1px solid var(--border)", marginTop: "auto" }}>
                       <div>
                         <div style={{ fontSize: 10, color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Assigned To</div>
-                        <div style={{ fontSize: "var(--text-sm)", fontWeight: 600, marginTop: "0.2rem", color: officer ? "#10b981" : "#f59e0b" }}>
-                          {officer || "Unassigned"}
+                        <div style={{
+                          fontSize: "var(--text-sm)", fontWeight: 600, marginTop: "0.2rem",
+                          color: officer ? "#10b981" : "#f59e0b",
+                          display: "flex", alignItems: "center", gap: "0.3rem"
+                        }}>
+                          <span>{officer ? "👤" : "⏳"}</span>
+                          <span>{officer || "Unassigned"}</span>
                         </div>
                       </div>
                       <div>
                         <div style={{ fontSize: 10, color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Evidence</div>
-                        <div style={{ fontSize: "var(--text-sm)", fontWeight: 600, marginTop: "0.2rem", color: "#00d4ff" }}>
-                          {evCount} item{evCount !== 1 ? "s" : ""}
-                        </div>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleNavigateToEvidence(c.case_id);
+                          }}
+                          style={{
+                            background: "rgba(0,212,255,0.08)", border: "1px solid rgba(0,212,255,0.25)",
+                            color: "#00d4ff", borderRadius: 8, padding: "2px 8px", fontSize: 11,
+                            fontWeight: 700, marginTop: "0.2rem", cursor: "pointer",
+                            display: "inline-flex", alignItems: "center", gap: "0.3rem",
+                            transition: "all 0.2s ease"
+                          }}
+                          onMouseEnter={ev => {
+                            ev.currentTarget.style.background = "rgba(0,212,255,0.2)";
+                            ev.currentTarget.style.transform = "scale(1.03)";
+                          }}
+                          onMouseLeave={ev => {
+                            ev.currentTarget.style.background = "rgba(0,212,255,0.08)";
+                            ev.currentTarget.style.transform = "none";
+                          }}
+                          title="Click to view evidence for this case"
+                        >
+                          <span>🔬 {evCount} item{evCount !== 1 ? "s" : ""}</span>
+                          <span style={{ fontSize: 10 }}>↗</span>
+                        </button>
                       </div>
                       <div>
                         <div style={{ fontSize: 10, color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Created</div>
                         <div style={{ fontSize: "var(--text-sm)", fontWeight: 600, marginTop: "0.2rem" }}>{fmtDate(c.created_date)}</div>
                       </div>
                       <div>
-                        <div style={{ fontSize: 10, color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>By</div>
-                        <div style={{ fontSize: "var(--text-sm)", fontWeight: 600, marginTop: "0.2rem" }}>{c.created_by || "—"}</div>
+                        <div style={{ fontSize: 10, color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Location</div>
+                        <div style={{ fontSize: "var(--text-sm)", fontWeight: 600, marginTop: "0.2rem", color: "var(--text-secondary)" }}>{c.location || "Haryana"}</div>
                       </div>
                     </div>
 
                     <div style={{ marginTop: "1rem", textAlign: "center", fontSize: "var(--text-xs)", color: "var(--text-muted)", opacity: 0.7 }}>
-                      {isSelected ? "Click to close details" : "Click to view details →"}
+                      {isSelected ? "Click to close details" : "Click to view case & evidence details →"}
                     </div>
                   </div>
                 );
@@ -454,9 +677,10 @@ export default function Cases() {
           <div onClick={() => setSelectedCase(null)} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.3)", zIndex: 899 }} />
           <CaseDetailPanel
             c={selectedCase}
-            evidenceCount={getEvidenceCount(selectedCase.case_id)}
+            evidenceList={getCaseEvidence(selectedCase.case_id)}
             assignedOfficer={getAssignedOfficer(selectedCase)}
             onClose={() => setSelectedCase(null)}
+            onNavigateEvidence={(evidenceId) => handleNavigateToEvidence(selectedCase.case_id, evidenceId)}
           />
         </>
       )}

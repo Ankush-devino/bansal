@@ -541,6 +541,56 @@
   gap: 0.5rem;
 }
 
+/* ── Why Recommended ─────────────────────────────────────────────────────── */
+.assign-why-recommended {
+  margin-top: 0.875rem;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(0, 212, 255, 0.08), rgba(100, 200, 255, 0.04));
+  border: 1px solid rgba(0, 212, 255, 0.3);
+  position: relative;
+  overflow: hidden;
+}
+.assign-why-recommended::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 3px;
+  height: 100%;
+  background: linear-gradient(180deg, #00d4ff, #7c3aed);
+  border-radius: 3px 0 0 3px;
+}
+.assign-why-secondary {
+  background: linear-gradient(135deg, rgba(100, 116, 139, 0.08), rgba(100, 116, 139, 0.04));
+  border-color: rgba(100, 116, 139, 0.25);
+}
+.assign-why-secondary::before {
+  background: linear-gradient(180deg, #64748b, #475569);
+}
+.assign-why-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #00d4ff;
+  margin-bottom: 0.5rem;
+}
+.assign-why-secondary .assign-why-title {
+  color: #94a3b8;
+}
+.assign-why-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.assign-why-line {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+  padding-left: 0.25rem;
+}
+
 @media (max-width: 1024px) {
   .assign-grid { grid-template-columns: 1fr; }
   .assign-stats { grid-template-columns: repeat(2, 1fr); }

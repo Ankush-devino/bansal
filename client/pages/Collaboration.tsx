@@ -7,11 +7,11 @@ import { useForensicStore } from "@/hooks/useForensicStore";
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
 const TEAM_MEMBERS = [
-  { id: "tm1", name: "Dr. Priya Sharma",    role: "Lead Forensic Analyst",    avatar: "PS", color: "#00d4ff" },
-  { id: "tm2", name: "Officer Arjun Singh",  role: "Digital Forensics Expert",  avatar: "AS", color: "#c084fc" },
-  { id: "tm3", name: "Kavya Nair",           role: "Evidence Specialist",       avatar: "KN", color: "#10b981" },
-  { id: "tm4", name: "Inspector Dev Mehta",  role: "Senior Investigator",       avatar: "DM", color: "#f59e0b" },
-  { id: "tm5", name: "Rahul Verma",          role: "Biometric Analyst",         avatar: "RV", color: "#e94560" },
+  { id: "tm1", name: "Inspector Rajesh Kumar Sharma",    role: "Lead Fingerprint Analyst (Gurugram)",    avatar: "RS", color: "#00d4ff" },
+  { id: "tm2", name: "Sub-Inspector Priya Venkataraman", role: "Digital Forensics Lead (Faridabad)",     avatar: "PV", color: "#c084fc" },
+  { id: "tm3", name: "Inspector Arun Singh Chauhan",     role: "Senior DNA & Serology (Ambala)",         avatar: "AC", color: "#10b981" },
+  { id: "tm4", name: "Sub-Inspector Meenakshi Iyer",     role: "Facial Recognition & CCTV (Hisar)",      avatar: "MI", color: "#f59e0b" },
+  { id: "tm5", name: "Inspector Harpreet Singh Bedi",    role: "Cybercrime & Dark Web (Panchkula)",      avatar: "HB", color: "#e94560" },
 ];
 
 const statusColor = (s: string) => {
@@ -51,9 +51,43 @@ interface Comment {
 }
 
 const SEED_COMMENTS: Comment[] = [
-  { id: "c1", author: "Dr. Priya Sharma", avatar: "PS", color: "#00d4ff", text: "Fingerprint samples have been processed. Confidence score of 94.2% – recommend escalation to court.", timestamp: new Date(Date.now() - 3_600_000).toISOString(), caseId: "", important: true },
-  { id: "c2", author: "Officer Arjun Singh", avatar: "AS", color: "#c084fc", text: "Digital forensics on the seized device revealed encrypted communication logs. Running decryption algorithms.", timestamp: new Date(Date.now() - 7_200_000).toISOString(), caseId: "" },
-  { id: "c3", author: "Inspector Dev Mehta", avatar: "DM", color: "#f59e0b", text: "Awaiting lab results on DNA samples. Estimated 48-hour turnaround.", timestamp: new Date(Date.now() - 14_400_000).toISOString(), caseId: "" },
+  {
+    id: "c1",
+    author: "Inspector Rajesh Kumar Sharma",
+    avatar: "RS",
+    color: "#00d4ff",
+    text: "ATM card cloning dumps from Sector 14 Gurugram have been matched with 97.4% confidence — recommend filing charge sheet.",
+    timestamp: new Date(Date.now() - 3_600_000).toISOString(),
+    caseId: "CASE-HR-2024-001",
+    important: true,
+  },
+  {
+    id: "c2",
+    author: "Sub-Inspector Priya Venkataraman",
+    avatar: "PV",
+    color: "#c084fc",
+    text: "Digital forensics on NH-48 accident vehicle papers confirms forged registration stamps in Faridabad district.",
+    timestamp: new Date(Date.now() - 7_200_000).toISOString(),
+    caseId: "CASE-HR-2024-002",
+  },
+  {
+    id: "c3",
+    author: "Inspector Arun Singh Chauhan",
+    avatar: "AC",
+    color: "#10b981",
+    text: "Model Town Ambala biological samples submitted for mass spectrometry. DNA profile ready for court verification.",
+    timestamp: new Date(Date.now() - 14_400_000).toISOString(),
+    caseId: "CASE-HR-2024-004",
+  },
+  {
+    id: "c4",
+    author: "Inspector Harpreet Singh Bedi",
+    avatar: "HB",
+    color: "#e94560",
+    text: "Dark web breach server logs from Panchkula IT firm indexed. 50,000 compromise hashes verified against state repository.",
+    timestamp: new Date(Date.now() - 18_000_000).toISOString(),
+    caseId: "CASE-HR-2024-003",
+  },
 ];
 
 function timeAgo(iso: string) {

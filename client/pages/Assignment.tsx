@@ -89,6 +89,69 @@ function Bar({ value, cls }: { value: number; cls: string }) {
   );
 }
 
+function generateWhyRecommended(rec: Recommendation, caseLocation: string): string[] {
+  const reasons: string[] = [];
+
+  try {
+    const specMatch = rec?.factors?.specialization_match ?? 0;
+    const workload = rec?.factors?.workload_available ?? 0;
+    const distKm = rec?.factors?.distance_km ?? 999;
+    const proxScore = rec?.factors?.proximity_score ?? 0;
+    const freeSlots = (rec?.max_caseload ?? 0) - (rec?.caseload ?? 0);
+
+    // Specialization
+    if (specMatch >= 80) {
+      reasons.push(`🎯 Excellent specialization fit (${specMatch}%) — skills directly match the case evidence types`);
+    } else if (specMatch >= 50) {
+      reasons.push(`🎯 Good specialization overlap (${specMatch}%) with the required evidence analysis`);
+    } else if (specMatch > 0) {
+      reasons.push(`🎯 Partial skill overlap (${specMatch}%) — can assist with available evidence`);
+    }
+
+    // Success rate
+    if ((rec?.success_rate ?? 0) >= 93) {
+      reasons.push(`⭐ Exceptional track record — ${rec.success_rate}% case resolution rate, one of the highest in the unit`);
+    } else if ((rec?.success_rate ?? 0) >= 85) {
+      reasons.push(`⭐ Strong performance history — ${rec.success_rate}% case success rate`);
+    } else {
+      reasons.push(`⭐ ${rec.success_rate}% case resolution rate`);
+    }
+
+    // Workload
+    if (workload >= 60) {
+      reasons.push(`🗂 Low current workload — ${freeSlots} of ${rec.max_caseload} case slots free, ensuring dedicated attention`);
+    } else if (workload >= 30) {
+      reasons.push(`🗂 Manageable workload — has capacity with ${freeSlots} free slot(s)`);
+    } else {
+      reasons.push(`⚠️ Near capacity — ${freeSlots} slot(s) remaining`);
+    }
+
+    // Proximity
+    if (distKm === 0) {
+      reasons.push(`📍 Based in ${rec.location} — same city as the crime scene, enabling rapid deployment`);
+    } else if (distKm > 0 && distKm <= 60) {
+      reasons.push(`📍 Close proximity — only ${distKm} km from ${caseLocation}, minimising response time`);
+    } else if (proxScore >= 85) {
+      reasons.push(`📍 Within ${distKm} km of the crime scene in ${caseLocation}`);
+    } else {
+      reasons.push(`📍 Located ${distKm} km from ${caseLocation}`);
+    }
+
+    // Experience
+    if ((rec?.experience_years ?? 0) >= 12) {
+      reasons.push(`🕒 ${rec.experience_years} years of forensic field experience — seasoned investigator`);
+    }
+  } catch {
+    reasons.push(`Best available match based on AI scoring across specialization, workload, success history, and proximity to ${caseLocation}`);
+  }
+
+  if (reasons.length === 0) {
+    reasons.push(`Best available match based on AI scoring across specialization, workload, success history, and proximity to ${caseLocation}`);
+  }
+
+  return reasons;
+}
+
 // ── Main Component ───────────────────────────────────────────────────────────
 
 export default function Assignment() {
@@ -392,6 +455,18 @@ export default function Assignment() {
                               </div>
                             </div>
 
+                            {/* Why Recommended */}
+                            <div className={`assign-why-recommended ${idx > 0 ? 'assign-why-secondary' : ''}`}>
+                              <div className="assign-why-title">
+                                {idx === 0 ? '🤖 Why Top Recommended?' : '💡 Why Recommended?'}
+                              </div>
+                              <div className="assign-why-body">
+                                {generateWhyRecommended(rec, selectedCase.location).map((line, i) => (
+                                  <div key={i} className="assign-why-line">{line}</div>
+                                ))}
+                              </div>
+                            </div>
+
                             {/* Action button */}
                             {isAssigned ? (
                               <div style={{ display: "flex", gap: "0.5rem" }}>
@@ -468,7 +543,7 @@ export default function Assignment() {
                 { label: "Specialization Match", weight: "35%", color: "#00d4ff", desc: "Matches officer skills with case evidence types (fingerprint, DNA, digital, etc.)" },
                 { label: "Workload Balance", weight: "25%", color: "#4ade80", desc: "Officers with fewer active cases get higher priority to balance team load" },
                 { label: "Success History", weight: "25%", color: "#fbbf24", desc: "Officer's historical case resolution rate from past assignments" },
-                { label: "Geographic Proximity", weight: "15%", color: "#c084fc", desc: "Distance between officer's station and the crime location across India" },
+                { label: "Geographic Proximity", weight: "15%", color: "#c084fc", desc: "Distance between officer's station and the crime location across Haryana" },
               ].map(f => (
                 <div key={f.label} className="assign-factor-info">
                   <div className="assign-factor-info-weight" style={{ color: f.color }}>{f.weight}</div>

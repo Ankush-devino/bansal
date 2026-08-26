@@ -10,6 +10,7 @@ import blockchainRouter from "./routes/blockchain";
 import assignmentRouter from "./routes/assignment";
 import analyticsRouter from "./routes/analytics";
 import biometricRouter from "./routes/biometric";
+import { handleGenerateReport } from "./routes/generateReport";
 
 dotenv.config();
 
@@ -34,6 +35,7 @@ export function createServer(): Express {
   app.use("/api/assignment", assignmentRouter);
   app.use("/api/analytics", analyticsRouter);
   app.use("/api/biometric", biometricRouter);
+  app.post("/api/generate-report", handleGenerateReport);
 
   // Dashboard statistics endpoint
   app.get("/api/dashboard/stats", async (req, res) => {

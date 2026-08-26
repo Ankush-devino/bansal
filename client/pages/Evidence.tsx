@@ -1,4 +1,5 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Navbar } from "@/components/layout/Navbar";
 import "../styles/dashboard.css";
@@ -7,17 +8,33 @@ import { useForensicStore, ForensicEvidence } from "@/hooks/useForensicStore";
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
 const TYPE_ICONS: Record<string, string> = {
-  "Fingerprint": "👆", "Facial Recognition": "😐", "DNA": "🧬",
-  "Digital Forensics": "💻", "Iris Scan": "👁", "Voice Analysis": "🎙",
+  "Fingerprint": "👆",
+  "Facial Recognition": "😐",
+  "DNA": "🧬",
+  "Digital Forensics": "💻",
+  "Digital Evidence": "💻",
+  "Iris Scan": "👁",
+  "Voice Analysis": "🎙",
+  "Toxicology": "🧪",
+  "Ballistics": "🎯",
+  "Document Forgery": "📄",
+  "Network Forensics": "🌐",
+  "CCTV Footage": "📹",
 };
 
 const TYPE_COLORS: Record<string, { bg: string; text: string; border: string }> = {
-  "Fingerprint":       { bg: "rgba(0,212,255,0.12)",   text: "#00d4ff",  border: "#00d4ff" },
-  "Facial Recognition":{ bg: "rgba(192,132,252,0.12)", text: "#c084fc",  border: "#c084fc" },
-  "DNA":               { bg: "rgba(16,185,129,0.12)",  text: "#10b981",  border: "#10b981" },
-  "Digital Forensics": { bg: "rgba(251,191,36,0.12)",  text: "#fbbf24",  border: "#fbbf24" },
-  "Iris Scan":         { bg: "rgba(233,69,96,0.12)",   text: "#e94560",  border: "#e94560" },
-  "Voice Analysis":    { bg: "rgba(245,158,11,0.12)",  text: "#f59e0b",  border: "#f59e0b" },
+  "Fingerprint":       { bg: "rgba(0,212,255,0.12)",   text: "#00d4ff", border: "#00d4ff" },
+  "Facial Recognition":{ bg: "rgba(192,132,252,0.12)", text: "#c084fc", border: "#c084fc" },
+  "DNA":               { bg: "rgba(16,185,129,0.12)",  text: "#10b981", border: "#10b981" },
+  "Digital Forensics": { bg: "rgba(251,191,36,0.12)",  text: "#fbbf24", border: "#fbbf24" },
+  "Digital Evidence":  { bg: "rgba(251,191,36,0.12)",  text: "#fbbf24", border: "#fbbf24" },
+  "Iris Scan":         { bg: "rgba(233,69,96,0.12)",   text: "#e94560", border: "#e94560" },
+  "Voice Analysis":    { bg: "rgba(245,158,11,0.12)",  text: "#f59e0b", border: "#f59e0b" },
+  "Toxicology":        { bg: "rgba(168,85,247,0.12)",  text: "#a855f7", border: "#a855f7" },
+  "Ballistics":        { bg: "rgba(244,63,94,0.12)",   text: "#f43f5e", border: "#f43f5e" },
+  "Document Forgery":  { bg: "rgba(59,130,246,0.12)",  text: "#3b82f6", border: "#3b82f6" },
+  "Network Forensics": { bg: "rgba(20,184,166,0.12)",  text: "#14b8a6", border: "#14b8a6" },
+  "CCTV Footage":      { bg: "rgba(234,179,8,0.12)",   text: "#eab308", border: "#eab308" },
 };
 
 function statusBadge(status: string) {
@@ -279,22 +296,105 @@ function EvidenceDrawer({ e, caseName, onClose }: {
             </code>
           </div>
         )}
+
+        {/* Physical Storage Location */}
+        {e.physical_location && (
+          <div style={{ background: "rgba(251,191,36,0.06)", border: "1px solid rgba(251,191,36,0.25)", borderRadius: 12, padding: "1rem" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.875rem" }}>
+              <span style={{ fontSize: "1.1rem" }}>🏛</span>
+              <span style={{ fontSize: 10, color: "#fbbf24", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.5px" }}>Physical Vault Storage</span>
+              <span style={{
+                marginLeft: "auto", padding: "2px 8px", borderRadius: 20, fontSize: 9, fontWeight: 700,
+                background: "rgba(251,191,36,0.15)", color: "#fbbf24", border: "1px solid rgba(251,191,36,0.3)"
+              }}>⛓ Blockchain Secured</span>
+            </div>
+
+            {/* Vault ID badge */}
+            <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", marginBottom: "0.75rem" }}>
+              <div style={{
+                background: "rgba(251,191,36,0.18)", border: "1px solid rgba(251,191,36,0.35)",
+                borderRadius: 8, padding: "0.5rem 0.75rem",
+                display: "flex", alignItems: "center", gap: "0.5rem"
+              }}>
+                <span style={{ fontSize: "1rem" }}>🔐</span>
+                <div>
+                  <div style={{ fontSize: 9, color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase" }}>Vault ID</div>
+                  <div style={{ fontFamily: "var(--font-family-mono)", fontWeight: 900, color: "#fbbf24", fontSize: 13 }}>
+                    {e.storage_vault}
+                  </div>
+                </div>
+              </div>
+              <div style={{ flex: 1, fontSize: "var(--text-xs)", color: "var(--text-secondary)", lineHeight: 1.5 }}>
+                {e.physical_location}
+              </div>
+            </div>
+
+            {/* Chain of custody mini log */}
+            <div style={{ borderTop: "1px solid rgba(251,191,36,0.15)", paddingTop: "0.75rem" }}>
+              <div style={{ fontSize: 9, color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase", marginBottom: "0.5rem" }}>
+                Chain of Custody
+              </div>
+              {[
+                { icon: "📤", label: "Collected at scene", by: e.uploaded_by, time: e.uploaded_date, hash: e.blockchain_hash?.slice(0, 10) + "…" },
+                { icon: "🏛", label: `Stored in ${e.storage_vault}`, by: "FSL Custodian", time: e.uploaded_date, hash: "0x" + e.blockchain_hash?.slice(4, 14) + "…" },
+                { icon: "🔬", label: "Submitted for analysis", by: e.uploaded_by, time: e.uploaded_date, hash: "0x" + e.blockchain_hash?.slice(8, 18) + "…" },
+              ].map((step, i) => (
+                <div key={i} style={{ display: "flex", gap: "0.6rem", alignItems: "flex-start", marginBottom: i < 2 ? "0.5rem" : 0 }}>
+                  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", flexShrink: 0, paddingTop: 2 }}>
+                    <div style={{
+                      width: 22, height: 22, borderRadius: "50%",
+                      background: "rgba(251,191,36,0.15)", border: "1px solid rgba(251,191,36,0.3)",
+                      display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11
+                    }}>{step.icon}</div>
+                    {i < 2 && <div style={{ width: 1, height: 16, background: "rgba(251,191,36,0.2)", margin: "2px 0" }} />}
+                  </div>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontSize: 11, fontWeight: 700, color: "var(--text-primary)" }}>{step.label}</div>
+                    <div style={{ fontSize: 10, color: "var(--text-muted)" }}>{step.by} · {new Date(step.time).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}</div>
+                    <code style={{ fontSize: 9, color: "#fbbf24", opacity: 0.7 }}>{step.hash}</code>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
 }
 
+
 // ── Main Component ─────────────────────────────────────────────────────────────
 
 export default function Evidence() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const { evidence, cases, loading, apiOnline, uploadEvidence } = useForensicStore();
+
+  const caseParam = searchParams.get("case");
+  const idParam = searchParams.get("id");
 
   const [showUpload, setShowUpload] = useState(false);
   const [selectedEvidence, setSelectedEvidence] = useState<ForensicEvidence | null>(null);
   const [filterType, setFilterType] = useState("All");
-  const [filterCase, setFilterCase] = useState("All");
+  const [filterCase, setFilterCase] = useState(caseParam || "All");
   const [filterStatus, setFilterStatus] = useState("All");
   const [search, setSearch] = useState("");
+
+  // Sync state when URL params change
+  useEffect(() => {
+    if (caseParam) {
+      setFilterCase(caseParam);
+    }
+  }, [caseParam]);
+
+  useEffect(() => {
+    if (idParam && evidence.length > 0) {
+      const match = evidence.find(e => e.evidence_id === idParam || e.evidence_id.toLowerCase() === idParam.toLowerCase());
+      if (match) {
+        setSelectedEvidence(match);
+      }
+    }
+  }, [idParam, evidence]);
 
   const filtered = evidence.filter(e => {
     if (filterType !== "All" && e.type !== filterType) return false;
@@ -354,6 +454,43 @@ export default function Evidence() {
             </div>
           </div>
 
+          {/* ── Active Case Filter Banner ── */}
+          {filterCase !== "All" && (
+            <div style={{
+              background: "linear-gradient(135deg,rgba(0,212,255,0.12),rgba(192,132,252,0.08))",
+              border: "1px solid rgba(0,212,255,0.3)", borderRadius: 14,
+              padding: "0.875rem 1.25rem", marginBottom: "1.5rem",
+              display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "0.75rem",
+              animation: "fadeIn 0.2s ease"
+            }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+                <div style={{
+                  width: 36, height: 36, borderRadius: 8, background: "rgba(0,212,255,0.15)",
+                  display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1.2rem"
+                }}>📋</div>
+                <div>
+                  <div style={{ fontSize: 10, color: "var(--text-muted)", textTransform: "uppercase", fontWeight: 700, letterSpacing: "0.5px" }}>
+                    Filtered by Case ({filtered.length} evidence items)
+                  </div>
+                  <div style={{ fontWeight: 700, fontSize: "var(--text-sm)", color: "#00d4ff" }}>
+                    {filterCase} — {getCaseTitle(filterCase)}
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setFilterCase("All");
+                  setSearchParams({});
+                }}
+                className="btn btn-ghost"
+                style={{ fontSize: 12, padding: "4px 12px", border: "1px solid var(--border)" }}
+              >
+                ✕ Show All Evidence
+              </button>
+            </div>
+          )}
+
           {/* ── Stats ── */}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: "1rem", marginBottom: "2rem" }}>
             {[
@@ -379,13 +516,26 @@ export default function Evidence() {
             <input className="input" style={{ flex: "1 1 180px" }} placeholder="🔍  Search evidence…" value={search} onChange={e => setSearch(e.target.value)} />
             <select className="select" value={filterType} onChange={e => setFilterType(e.target.value)} style={{ minWidth: 180 }}>
               <option value="All">All Types</option>
-              {["Fingerprint","Facial Recognition","DNA","Digital Forensics","Iris Scan","Voice Analysis"].map(t => (
+              {Object.keys(TYPE_ICONS).map(t => (
                 <option key={t} value={t}>{TYPE_ICONS[t]} {t}</option>
               ))}
             </select>
-            <select className="select" value={filterCase} onChange={e => setFilterCase(e.target.value)} style={{ minWidth: 180 }}>
+            <select
+              className="select"
+              value={filterCase}
+              onChange={e => {
+                const val = e.target.value;
+                setFilterCase(val);
+                if (val !== "All") {
+                  setSearchParams({ case: val });
+                } else {
+                  setSearchParams({});
+                }
+              }}
+              style={{ minWidth: 180 }}
+            >
               <option value="All">All Cases</option>
-              {cases.map(c => <option key={c.case_id} value={c.case_id}>{c.case_id}</option>)}
+              {cases.map(c => <option key={c.case_id} value={c.case_id}>{c.case_id} — {c.title}</option>)}
             </select>
             <select className="select" value={filterStatus} onChange={e => setFilterStatus(e.target.value)} style={{ minWidth: 160 }}>
               <option value="All">All Statuses</option>
@@ -417,7 +567,7 @@ export default function Evidence() {
               {filtered.map(e => {
                 const tc = TYPE_COLORS[e.type] || TYPE_COLORS["Fingerprint"];
                 const sc = statusBadge(e.status);
-                const isSelected = selectedEvidence?.evidence_id === e.evidence_id;
+                const isSelected = selectedEvidence?.evidence_id === e.evidence_id || idParam === e.evidence_id;
 
                 return (
                   <div

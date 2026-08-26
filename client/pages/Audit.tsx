@@ -1,88 +1,22 @@
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Navbar } from "@/components/layout/Navbar";
 import "../styles/dashboard.css";
-
-interface AuditEntry {
-  id: string;
-  timestamp: string;
-  action: string;
-  actor: string;
-  target: string;
-  details: string;
-  blockHash: string;
-  verified: boolean;
-  signature: string;
-}
+import { useForensicStore } from "@/hooks/useForensicStore";
 
 export default function Audit() {
-  const auditEntries: AuditEntry[] = [
-    {
-      id: "1",
-      timestamp: "2024-01-20 14:32:15",
-      action: "Evidence Uploaded",
-      actor: "Officer Smith",
-      target: "EV-2024-001",
-      details: "Fingerprint evidence uploaded for CASE-2024-001",
-      blockHash: "0x2a4c8b9f1e3d5c7a2f9e1b3a5d7c9e1f",
-      verified: true,
-      signature: "SIGNED",
-    },
-    {
-      id: "2",
-      timestamp: "2024-01-20 13:45:22",
-      action: "Analysis Started",
-      actor: "AI System",
-      target: "EV-2024-001",
-      details: "Automated fingerprint analysis initiated",
-      blockHash: "0x5e7a9b1c3f2d4e6a8b0c1d3e5f7a9b1c",
-      verified: true,
-      signature: "SIGNED",
-    },
-    {
-      id: "3",
-      timestamp: "2024-01-20 12:20:08",
-      action: "Case Created",
-      actor: "Officer Johnson",
-      target: "CASE-2024-001",
-      details: "New case created - Breaking and Entering",
-      blockHash: "0x1f3d5c7a9b1e2a4c6e8f0a2c4e6a8b0d",
-      verified: true,
-      signature: "SIGNED",
-    },
-    {
-      id: "4",
-      timestamp: "2024-01-20 11:15:42",
-      action: "Evidence Accessed",
-      actor: "Officer Davis",
-      target: "EV-2024-002",
-      details: "Evidence review for pattern analysis",
-      blockHash: "0x8b0c1d3e5f7a9b1c2d3e4f5a6b7c8d9e",
-      verified: true,
-      signature: "SIGNED",
-    },
-    {
-      id: "5",
-      timestamp: "2024-01-20 10:05:33",
-      action: "Chain of Custody Transfer",
-      actor: "Officer Wilson",
-      target: "EV-2024-003",
-      details: "Evidence transferred from Lab A to Lab B",
-      blockHash: "0x3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b",
-      verified: true,
-      signature: "SIGNED",
-    },
-    {
-      id: "6",
-      timestamp: "2024-01-20 09:30:15",
-      action: "Analysis Result Recorded",
-      actor: "AI System",
-      target: "CASE-2024-002",
-      details: "Biometric fusion analysis result recorded on blockchain",
-      blockHash: "0x0a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d",
-      verified: true,
-      signature: "SIGNED",
-    },
-  ];
+  const { auditEntries: rawAuditEntries } = useForensicStore();
+
+  const auditEntries = (rawAuditEntries && rawAuditEntries.length > 0 ? rawAuditEntries : []).map((e) => ({
+    id: String(e.id),
+    timestamp: e.timestamp ? e.timestamp.replace("T", " ").replace("Z", "").slice(0, 19) : "2024-08-20 14:32:15",
+    action: e.action,
+    actor: e.actor,
+    target: e.target_id,
+    details: e.details,
+    blockHash: e.block_hash,
+    verified: e.verified,
+    signature: e.signature,
+  }));
 
   const getActionColor = (action: string): string => {
     switch (action) {
