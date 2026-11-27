@@ -13,7 +13,6 @@ const sidebarItems: SidebarItem[] = [
   { id: "evidence", label: "Evidence", icon: "🔍", path: "/evidence" },
   { id: "assignment", label: "Assignment", icon: "🎯", path: "/assignment" },
   { id: "biometric", label: "Biometrics", icon: "🔐", path: "/biometric" },
-  { id: "reports", label: "Reports", icon: "📄", path: "/reports" },
   { id: "audit", label: "Audit Trail", icon: "⛓️", path: "/audit" },
   { id: "collaboration", label: "Collaboration", icon: "👥", path: "/collaboration" },
   { id: "crime-scene", label: "Crime Scene", icon: "🏗️", path: "/crime-scene" },
